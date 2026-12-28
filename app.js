@@ -1,46 +1,29 @@
+let items = [];
+let filterItems = [];
+let itemPerpage = 5;
+let currentPage = 1;
+
 async function getDataFromAPI(){
     try {
         const response = await fetch("https://fakestoreapi.com/products");
-        if(!response.ok){
-            throw new Error("Api Request Fail !");
-        }
-        return await response.json();
+        if(!response.ok) throw new Error("Api Request Fail !");
+        items = await response.json();
+        filterItems = [...items];
+        totalPages = Math.ceil(filterItems.length / itemPerpage);
+        pageLode(1, getData(1));
     } catch (error) {
         console.log(error);
     }   
 }
-let items = [];
-let filterItems = [];
+getDataFromAPI()
 
-async function loadProducts() {
-    items = await getDataFromAPI();
-    filterItems = [...items];
-    totalPages = Math.ceil(filterItems.length / itemPerpage);
-    pageLode(1, getData(1));
-}
-loadProducts();
-
-let itemPerpage = 5;
-let currentPage = 1;
-let totalPages = Math.ceil(filterItems.length/itemPerpage);
-//input Box
-let input = document.getElementById("search_data");
-
+const input = document.getElementById("search_data");
 const dropDownPerPage = document.getElementById("page_item");
-dropDownPerPage.addEventListener("change",changePerPageItems);
 const pageInfoEl = document.getElementById("page-info");
 const prevBtn = document.getElementById("prev");
-prevBtn.innerText="<";
 const nextBtn = document.getElementById("next");
-nextBtn.innerText=">";
 const products = document.getElementById("products")
 
-// change page numbers
-function changePerPageItems(){
-    itemPerpage=Number(dropDownPerPage.value);
-    totalPages = Math.ceil(filterItems.length/itemPerpage);
-    pageLode(1,getData(1))
-}
 // for search Data 
 function searchData(){
     let inputData = input.value.toLowerCase();
@@ -51,8 +34,7 @@ function searchData(){
 function getData(page){
     currentPage = page;
     const start = (page - 1) * itemPerpage;
-    const pageItems = filterItems.slice(start,start + itemPerpage);
-    return pageItems;
+    return filterItems.slice(start,start + itemPerpage);
 }
 function pageLode(page,pageData){
     products.innerHTML=pageData.map(item => `
@@ -70,10 +52,7 @@ function pageNumbers(){
     pageInfoEl.innerHTML="";
     let lastPage =0;
     for(let i=1; i<= totalPages;i++){
-        if(i==1||i===currentPage
-        ||i===currentPage-1
-        ||i===currentPage+1
-        ||i===totalPages)
+        if(i==1 || i===currentPage || i===currentPage-1 || i===currentPage+1 || i===totalPages)
         {
             if(i-lastPage >1||(lastPage+1===totalPages && lastPage!==totalPages-1)){
                 const txt = document.createElement("span");
@@ -106,5 +85,10 @@ input.addEventListener("input",()=>{
         changePerPageItems();
         pageLode(currentPage,getData(currentPage))
     }
-})
+});
+dropDownPerPage.addEventListener("change",()=>{
+    itemPerpage=Number(dropDownPerPage.value);
+    totalPages=Math.ceil(filterItems.length/itemPerpage);
+    pageLode(1,getData(1))
+});
 pageLode(1,getData(1));
